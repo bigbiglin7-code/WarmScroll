@@ -26,7 +26,13 @@ jobs:
       - name: Native window
         run: python scripts/ci_run.py python tests/mac_window.py shots
       - name: Show pictures
-        run: for f in window mini; do echo "::notice title=$f::$(base64 -i shots/$f.jpg | tr -d '\n')"; done
+        run: |
+          python - <<'PY'
+          import base64, pathlib
+          data = base64.b64encode(pathlib.Path('shots/window.jpg').read_bytes()).decode()
+          for i in range(0, len(data), 3600):
+              print(f'::notice title=window{i//3600:02}::{data[i:i+3600]}')
+          PY
       - name: Build
         run: python scripts/ci_run.py python -m PyInstaller --noconfirm scripts/WarmScroll-mac.spec
       - name: Check the packaged app

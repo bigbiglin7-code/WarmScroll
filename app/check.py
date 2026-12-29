@@ -1,4 +1,5 @@
 """Packaging check: load the model in a real worker and read one blank frame. No camera."""
+import sys
 from time import monotonic, sleep
 
 
@@ -15,7 +16,18 @@ def blank_worker(pipe, stop, preview):
         pipe.close()
 
 
+def camera_prompt_ready():
+    # Qt answers Denied when the bundle lacks its permission plugin or usage text.
+    from PySide6.QtCore import QCameraPermission, QCoreApplication, Qt
+    app = QCoreApplication([])
+    status = app.checkPermission(QCameraPermission())
+    print('camera permission', status.name)
+    return status != Qt.PermissionStatus.Denied
+
+
 def check():
+    if sys.platform == 'darwin' and not camera_prompt_ready():
+        return 1
     from session import Camera
     camera = Camera(worker=blank_worker)
     try:

@@ -29,7 +29,7 @@ def main(folder):
     w.wheel.send.return_value = True
     w.show()
     run(app, 0.5)
-    w.grab().toImage().scaledToWidth(760).save(str(folder/'window.jpg'), quality=60)
+    w.grab().toImage().scaledToWidth(620).save(str(folder/'window.jpg'), quality=35)
     w.action.click()
     run(app, 2)
     assert w.controller.base is not None, 'not calibrated'
