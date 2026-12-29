@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>暖页 · 滚动练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233e34;background:#faf7ee;font:17px/1.85 "Microsoft YaHei UI",sans-serif}
+header{position:fixed;top:0;left:0;right:0;z-index:2;background:#fffefaec;border-bottom:1px solid #23433218;padding:12px 5vw;display:flex;align-items:center;gap:15px}
+b{font-size:21px}header span{font-size:14px;color:#5d675e}#pct{margin-left:auto;font-variant-numeric:tabular-nums}#progress{position:absolute;bottom:-2px;left:0;background:#cd522c;height:4px}
+section{min-height:87vh;padding:13vh max(8vw,calc(50vw - 420px));display:flex;flex-direction:column;justify-content:center;align-items:start}
+section:first-of-type{min-height:93vh;padding-top:20vh}section:nth-of-type(2){background:#e7f0e5}section:nth-of-type(3){background:#f7e8d4}section:nth-of-type(4){background:#234839;color:#fffaf0}
+small{letter-spacing:.09em;font-weight:600;font-size:15px;color:#b34121}
+h1{font-size:clamp(34px,5.4vw,67px);line-height:1.25;letter-spacing:-.04em;margin:18px 0 10px}
+p{max-width:35em;margin:10px 0}em{font-style:normal;font-weight:700}aside{font-size:14px;opacity:.85;margin-top:23px;border-left:3px solid #d66c39;padding:2px 14px}kbd{font:600 .9em "Segoe UI";border:1px solid currentColor;border-radius:6px;padding:2px 7px}section:last-of-type small{color:#ffcf9f}
+</style></head>
+<body>
+<header><b>暖页</b><span>滚动练习</span><span id="pct">0%</span><div id="progress"></div></header>
+<section><small>01　/　向下滚动</small><h1>轻轻低头，往下看 ↓</h1>
+<p>先回到暖页，点「开启摄像头」。自然看屏幕，等校准完成，再点「开始控制」。把鼠标停在这行字附近，就可以把手收起来了。</p>
+<aside>低头保持片刻，等绿色区域出现。回到刚才校准的姿势，页面就会停。</aside></section>
+<section><small>02　/　停在这里</small><h1>回正，让文字停下来。</h1>
+<p>如果页面还在动，按 <kbd>F9</kbd> 重新校准，让头在舒服的位置保持约两秒。觉得滚得太快，可以点悬浮条上的「设置」，把滚动速度调慢。</p>
+<aside>继续轻轻低头，去下一段试试免手动暂停。</aside></section>
+<section><small>03　/　暂停和恢复</small><h1>把头向一侧歪一下。</h1>
+<p>让耳朵朝肩膀靠近一点，保持约 1 秒。看到悬浮条显示「已暂停」后回正。这时低头，页面应该保持不动。</p>
+<aside>回正后再歪头约 1 秒即可恢复。也可以按 <kbd>F8</kbd>。恢复后轻轻低头，继续往下。</aside></section>
+<section><small>04　/　向上滚动</small><h1>现在，试着抬头 ↑</h1>
+<p>下巴稍微抬高，等页面向上滚动。回正就停。想刷短视频，可以在设置里选「单次滚动」，每个动作只发一格鼠标滚轮。</p>
+<aside>练习结束。把鼠标移到你想看的内容上即可使用。点击悬浮条的 × 会关闭摄像头。</aside></section>
+<script>
+function refresh(){
+ const p=Math.max(0,Math.min(100,Math.round(scrollY*100/Math.max(1,document.documentElement.scrollHeight-innerHeight))))
+ document.getElementById('pct').textContent=p+'%'
+ document.getElementById('progress').style.width=p+'%'
+}
+addEventListener('scroll',refresh,{passive:true})
+addEventListener('resize',refresh)
+refresh()
+</script></body></html>
