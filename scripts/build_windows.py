@@ -31,7 +31,7 @@ QT_FILES = {
     'plugins/imageformats/qjpeg.dll', 'plugins/imageformats/qsvg.dll',
     'plugins/imageformats/qico.dll', 'plugins/iconengines/qsvgicon.dll',
 }
-APP = ['gesture.py', 'host.py', 'host_windows.py', 'panel.py', 'session.py', 'start.py',
+APP = ['check.py', 'gesture.py', 'host.py', 'host_windows.py', 'panel.py', 'session.py', 'start.py',
        'target.py', 'vision.py', 'widgets_ui.py', 'wininput.py']
 ASSETS = ['face_landmarker.task','mark.svg','mark.ico','rest.svg','practice.html']
 

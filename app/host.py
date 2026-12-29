@@ -2,6 +2,8 @@
 import sys
 
 if sys.platform == 'win32':
-    from host_windows import DATA, INPUT_HELP, Hotkeys, Instance, Wheel, fatal, over_page
+    from host_windows import (DATA, INPUT_HELP, Hotkeys, Instance, Wheel, camera_allowed,
+                              fatal, input_allowed, over_page)
 else:
-    from host_other import DATA, INPUT_HELP, Hotkeys, Instance, Wheel, fatal, over_page
+    from host_mac import (DATA, INPUT_HELP, Hotkeys, Instance, Wheel, camera_allowed,
+                          fatal, input_allowed, over_page)

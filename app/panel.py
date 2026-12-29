@@ -7,7 +7,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QFrame, QButtonGroup
 
 from gesture import Controller, Options, Reading
-from host import DATA, INPUT_HELP, Hotkeys, Wheel, over_page
+from host import DATA, INPUT_HELP, Hotkeys, Wheel, input_allowed, over_page
 from session import Camera
 from widgets_ui import (Mini, Gauge, Slider, Switch, View, card, button, label, box,
                         ASSETS, MID, INK, DIM, ACCENT, GREEN, STYLE)
@@ -287,6 +287,8 @@ class Window(QWidget):
 
     def compact(self):
         if self.camera is None or self.controller.paused or not self.controller.base:
+            return
+        if not input_allowed(self):
             return
         self.save()
         self.controller.reset_movement()

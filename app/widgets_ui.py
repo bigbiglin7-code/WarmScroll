@@ -1,11 +1,12 @@
 from pathlib import Path
+import sys
 from PySide6.QtCore import Qt, QRectF, QPointF, QSize
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap, QFont, QIcon
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QWidget, QLabel, QFrame, QHBoxLayout, QVBoxLayout,
                                QAbstractButton, QPushButton, QToolTip, QSlider)
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
 ASSETS = ROOT / 'assets'
 INK = '#292e2b'
 DIM = '#626963'
@@ -17,7 +18,7 @@ AA = QPainter.RenderHint.Antialiasing
 NO = Qt.PenStyle.NoPen
 
 STYLE = """
-QWidget { font-family: 'Microsoft YaHei UI'; font-size:14px; color:#292e2b; }
+QWidget { font-family: 'Microsoft YaHei UI','PingFang SC'; font-size:14px; color:#292e2b; }
 QWidget#panel { background:#f7f6f1; }
 QFrame#card { background:#fffefa; border:1px solid #e5e3db; border-radius:18px; }
 QFrame#segment { background:#f1f0eb; border-radius:11px; }
@@ -187,6 +188,8 @@ class Mini(QWidget):
                          Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        # macOS hides tool windows of background apps by default.
+        self.setAttribute(Qt.WidgetAttribute.WA_MacAlwaysShowToolWindow)
         self.setFixedSize(255,48)
         self.owner = owner
         self.positioned = False

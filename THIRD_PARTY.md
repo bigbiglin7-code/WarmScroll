@@ -36,3 +36,11 @@ MediaPipe 0.10.33 及原版 Face Landmarker 模型使用 [Apache License 2.0](li
 - OpenCV Contrib Python 4.13.0.92 的许可和第三方声明见 `runtime/Lib/site-packages/opencv_contrib_python-4.13.0.92.dist-info/`。本发行包不含 OpenCV 的 FFmpeg 视频插件。
 - FlatBuffers 25.12.19，Copyright 2014 Google Inc. All rights reserved. 适用 [Apache License 2.0](licenses/Apache-2.0.txt)。sounddevice 附带的 [PortAudio 许可证](licenses/PortAudio.txt) 亦随包提供。
 - NumPy、Pillow、Matplotlib 及其他 Python 包的版本和上游许可文件保留在发行包的 `runtime/Lib/site-packages/*.dist-info/` 目录中。各组件的版权、担保限制及其他条款以原文为准。
+
+## Mac 测试版
+
+Mac 测试版使用相同版本的上述组件，由 [PyInstaller](https://pyinstaller.org/) 6.22.3 打包，其启动程序按带例外条款的 GPL 第 2 版分发，允许用于任何许可的应用。
+
+- Qt、PySide6 与 Shiboken6 为独立的动态库，位于 `WarmScroll.app/Contents/Frameworks/PySide6/` 和 `shiboken6/`。替换兼容 macOS arm64 与 CPython 3.13 的库后，执行 `codesign --force --deep --sign - WarmScroll.app` 重新签名即可运行。
+- OpenCV 的 macOS 库附带 FFmpeg 等组件，许可见 `Contents/Resources/opencv_contrib_python-4.13.0.92.dist-info/`。
+- 其他 Python 包的许可在 `Contents/Resources/*.dist-info/`，其余许可文本在 `Contents/Resources/licenses/`。

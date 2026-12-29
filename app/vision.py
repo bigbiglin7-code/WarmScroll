@@ -7,7 +7,7 @@ from time import monotonic, sleep
 
 from gesture import Pose
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[1]))
 
 
 def extract(result):

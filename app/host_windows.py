@@ -37,5 +37,13 @@ class Instance:
             self.wake = None
 
 
+def camera_allowed(parent):
+    return True  # Windows has no prompt for desktop apps.
+
+
+def input_allowed(parent):
+    return True
+
+
 def fatal(text):
     ct.windll.user32.MessageBoxW(None,text,'暖页',0x10)

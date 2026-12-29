@@ -8,6 +8,7 @@ import host
 os.environ['MPLCONFIGDIR'] = str(host.DATA/'matplotlib')
 os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
 os.environ['OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS'] = '0'
+os.environ['OPENCV_AVFOUNDATION_SKIP_AUTH'] = '1'  # host.camera_allowed asks instead.
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 sys.dont_write_bytecode = True
 
@@ -28,10 +29,13 @@ def camera_consent(parent):
     box.setDefaultButton(cancel)
     box.setEscapeButton(cancel)
     box.exec()
-    return box.clickedButton() is accept
+    return box.clickedButton() is accept and host.camera_allowed(parent)
 
 
 def main():
+    if sys.argv[1:] == ['--check']:
+        from check import check
+        return check()
     instance = host.Instance()
     if not instance.first:
         return 0

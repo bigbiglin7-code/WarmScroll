@@ -43,6 +43,7 @@ class WindowTests(unittest.TestCase):
 
     def setUp(self):
         self.pointer = self.enterContext(patch.object(self.panel, "over_page", return_value=True))
+        self.enterContext(patch.object(self.panel, "input_allowed", return_value=True))
         self.enterContext(patch.object(self.panel, "Wheel", return_value=Mock()))
         self.enterContext(patch.object(self.panel, "Hotkeys", return_value=Mock()))
         self.w = self.panel.Window(factory=FakeSession, settings=False)

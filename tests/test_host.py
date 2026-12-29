@@ -10,10 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
 
 # Third-party and standard modules load first, on the real platform. Then Windows
-# disappears, so any direct use of its API by the app fails as it would elsewhere.
+# disappears, so any direct use of its API by the app fails as it would on a Mac.
 WITHOUT_WINDOWS = """
 import ctypes, multiprocessing.connection, sys
+from unittest.mock import MagicMock
 from PySide6 import QtCore, QtGui, QtSvg, QtWidgets
+if sys.platform != 'darwin':
+    ctypes.CDLL = MagicMock()
 sys.platform = 'darwin'
 for name in ('WinDLL', 'windll', 'oledll', 'WINFUNCTYPE', 'WinError'):
     if hasattr(ctypes, name):
@@ -24,7 +27,6 @@ assert not {'host_windows', 'target', 'wininput'} & set(sys.modules)
 app = QtWidgets.QApplication([])
 w = panel.Window(settings=False)
 assert host.Instance().first
-assert not w.wheel.send(-1)
 assert w.hotkeys.poll() == []
 assert host.DATA.parts[-2:] == ('Application Support', 'WarmScroll')
 print('ready')
@@ -43,7 +45,7 @@ class HostTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "scripts"))
         self.addCleanup(sys.path.remove, str(ROOT / "scripts"))
         import build_windows
-        modules = {p.name for p in (ROOT / "app").glob("*.py")} - {"host_other.py"}
+        modules = {p.name for p in (ROOT / "app").glob("*.py")} - {"host_mac.py"}
         self.assertEqual(set(build_windows.APP), modules)
 
     @unittest.skipUnless(sys.platform == "win32", "Windows named events are required")
