@@ -3,6 +3,7 @@ name: Mac test build
 on:
   push:
     branches: [mac-test]
+    tags: ['mac-test-*']
 
 permissions:
   contents: read
@@ -47,3 +48,24 @@ jobs:
         with:
           name: window-pictures
           path: shots
+
+  # Only a mac-test-* tag publishes. It is always a pre-release, so the latest
+  # Windows download linked from the README stays unchanged.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: WarmScroll-Mac-arm64-test
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" WarmScroll-Mac-arm64-test.zip --verify-tag
+          --prerelease --title "暖页 WarmScroll · Mac 测试版（M 系列芯片）"
+          --notes-file docs/Mac测试说明.txt
