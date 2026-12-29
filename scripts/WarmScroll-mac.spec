@@ -32,7 +32,7 @@ app = BUNDLE(files, name='WarmScroll.app', icon=str(ROOT/'assets'/'mark.ico'),
              info_plist={
                  'CFBundleDisplayName': '暖页 WarmScroll',
                  'CFBundleDevelopmentRegion': 'zh_CN',
-                 'LSMinimumSystemVersion': '13.0',
+                 'LSMinimumSystemVersion': '15.0',
                  'NSHighResolutionCapable': True,
                  'NSCameraUsageDescription':
                      '暖页用摄像头识别抬头、低头和歪头。画面在本机处理，暖页不保存或上传。',

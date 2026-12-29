@@ -25,14 +25,6 @@ jobs:
         run: python scripts/ci_run.py python tests/smoke_model.py
       - name: Native window
         run: python scripts/ci_run.py python tests/mac_window.py shots
-      - name: Show pictures
-        run: |
-          python - <<'PY'
-          import base64, pathlib
-          data = base64.b64encode(pathlib.Path('shots/window.jpg').read_bytes()).decode()
-          for i in range(0, len(data), 3600):
-              print(f'::notice title=window{i//3600:02}::{data[i:i+3600]}')
-          PY
       - name: Build
         run: python scripts/ci_run.py python -m PyInstaller --noconfirm scripts/WarmScroll-mac.spec
       - name: Check the packaged app
@@ -43,7 +35,9 @@ jobs:
           cp -R dist/WarmScroll.app out/
           cp docs/Mac测试说明.txt out/
           ditto -c -k --norsrc out WarmScroll-Mac-arm64-test.zip
-          shasum -a 256 WarmScroll-Mac-arm64-test.zip
+          ditto -x -k WarmScroll-Mac-arm64-test.zip unpacked
+          codesign --verify --deep --strict unpacked/WarmScroll.app
+          unpacked/WarmScroll.app/Contents/MacOS/WarmScroll --check
           echo "::notice title=package::$(shasum -a 256 WarmScroll-Mac-arm64-test.zip) $(stat -f %z WarmScroll-Mac-arm64-test.zip) bytes"
       - uses: actions/upload-artifact@v7
         with:
