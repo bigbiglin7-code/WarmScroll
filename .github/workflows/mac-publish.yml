@@ -1,0 +1,44 @@
+name: Publish Mac test build
+
+# A mac-test-* tag publishes the newest package that passed on the mac-test branch.
+# It is always a pre-release, so the Windows download in the README stays the latest.
+on:
+  push:
+    tags: ['mac-test-*']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILE: WarmScroll-Mac-arm64-test.zip
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the tested package
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=WarmScroll-Mac-arm64-test" \
+            --jq '[.artifacts[] | select(.workflow_run.head_branch == "mac-test" and (.expired | not))][0]
+                  | "\(.workflow_run.id) \(.workflow_run.head_sha)"' > source.txt
+          read -r run commit < source.txt
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name WarmScroll-Mac-arm64-test
+          # Use the current guide. The app itself is not touched.
+          app() { unzip -v "$FILE" | grep ' WarmScroll.app/' | sort; }
+          app > before.txt
+          zip -d "$FILE" 'Mac*'
+          (cd docs && zip "../$FILE" Mac测试说明.txt)
+          unzip -tq "$FILE"
+          app > after.txt
+          cmp before.txt after.txt
+          unzip -Z1 "$FILE" | grep -v '^WarmScroll.app/'
+          sha256sum "$FILE" | tee SHA256SUMS-Mac.txt
+          { cat docs/Mac测试说明.txt; echo; echo "源码版本 $commit"; } > notes.md
+          echo "::notice title=package::$(cat SHA256SUMS-Mac.txt) from $commit"
+      - name: Create the pre-release
+        run: >
+          gh release create "$GITHUB_REF_NAME" "$FILE" SHA256SUMS-Mac.txt --verify-tag
+          --prerelease --title "暖页 WarmScroll · Mac 测试版（M 系列芯片）" --notes-file notes.md
