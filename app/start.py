@@ -1,12 +1,11 @@
 """GUI entry point. Camera and ML imports are deferred until explicit use."""
-import ctypes as ct
-from ctypes import wintypes as wt
 from pathlib import Path
 import os
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-os.environ['MPLCONFIGDIR'] = str(ROOT/'runtime'/'matplotlib')
+import host
+
+os.environ['MPLCONFIGDIR'] = str(host.DATA/'matplotlib')
 os.environ['OPENCV_LOG_LEVEL'] = 'ERROR'
 os.environ['OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS'] = '0'
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
@@ -33,18 +32,9 @@ def camera_consent(parent):
 
 
 def main():
-    kernel = ct.WinDLL('kernel32', use_last_error=True)
-    kernel.CreateEventW.argtypes = (wt.LPVOID, wt.BOOL, wt.BOOL, wt.LPCWSTR)
-    kernel.CreateEventW.restype = wt.HANDLE
-    kernel.SetEvent.argtypes = (wt.HANDLE,)
-    kernel.WaitForSingleObject.argtypes = (wt.HANDLE,wt.DWORD)
-    kernel.CloseHandle.argtypes = (wt.HANDLE,)
-    wake = kernel.CreateEventW(None,False,False,r'Local\WarmScrollMain_20261229')
-    if wake and ct.get_last_error()==183:
-        kernel.SetEvent(wake)
-        kernel.CloseHandle(wake)
+    instance = host.Instance()
+    if not instance.first:
         return 0
-    ct.windll.shell32.SetCurrentProcessExplicitAppUserModelID('WarmScroll.Desktop.1')
     from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import QTimer
     from panel import Window
@@ -54,7 +44,7 @@ def main():
     app.setWindowIcon(w.windowIcon())
     w.show()
     def wakeup():
-        if wake and kernel.WaitForSingleObject(wake,0)==0:
+        if instance.woken():
             w.expand()
     timer = QTimer()
     timer.timeout.connect(wakeup)
@@ -62,8 +52,7 @@ def main():
     def cleanup():
         if w.camera:
             w.stop_camera(closing=True)
-        if wake:
-            kernel.CloseHandle(wake)
+        instance.close()
     app.aboutToQuit.connect(cleanup)
     return app.exec()
 
@@ -75,10 +64,11 @@ def report(error_type,error,trace):
         lines = [error_type.__name__]
         for x in traceback.extract_tb(trace):
             lines.append(f'{Path(x.filename).name} [{x.lineno}] {x.name}')
-        (ROOT/'runtime'/'error.txt').write_text('\n'.join(lines),encoding='utf-8')
+        host.DATA.mkdir(parents=True,exist_ok=True)
+        (host.DATA/'error.txt').write_text('\n'.join(lines),encoding='utf-8')
     except OSError:
         pass
-    ct.windll.user32.MessageBoxW(None,'程序遇到异常，已停止运行。请重开暖页。\n错误类型  '+error_type.__name__,'暖页',0x10)
+    host.fatal('程序遇到异常，已停止运行。请重开暖页。\n错误类型  '+error_type.__name__)
     sys.exit(1)
 
 

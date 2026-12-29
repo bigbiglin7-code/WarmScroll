@@ -7,13 +7,12 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QWidget, QFrame, QButtonGroup
 
 from gesture import Controller, Options, Reading
+from host import DATA, INPUT_HELP, Hotkeys, Wheel, over_page
 from session import Camera
-from target import over_page
 from widgets_ui import (Mini, Gauge, Slider, Switch, View, card, button, label, box,
-                        ASSETS, ROOT, MID, INK, DIM, ACCENT, GREEN, STYLE)
-from wininput import Wheel, Hotkeys
+                        ASSETS, MID, INK, DIM, ACCENT, GREEN, STYLE)
 
-PREFS = ROOT/'runtime'/'settings.json'
+PREFS = DATA/'settings.json'
 SPEEDS = [0.95, 0.55, 0.34, 0.21, 0.13]
 SPEED_TEXT = ['很慢','慢速','适中','快速','很快']
 ERRORS = {
@@ -22,7 +21,7 @@ ERRORS = {
     'detect': ('识别中断', '请重新打开摄像头。若多次失败，请重启暖页。'),
     'disconnected': ('摄像头连接已中断', '请检查摄像头是否可用，然后重新开启。'),
     'timeout': ('摄像头响应超时', '请确认相机权限已开启，并关闭占用摄像头的应用。'),
-    'input': ('已停止滚动', 'Windows 未接受滚轮输入。请在普通权限的窗口中使用。'),
+    'input': ('已停止滚动', INPUT_HELP),
 }
 # Full-size heading, full-size help, floating label
 STATES = {
@@ -247,7 +246,7 @@ class Window(QWidget):
                  tilt=self.tilt.isChecked(),reverse=self.flip.isChecked())
         if s != read_prefs():
             try:
-                PREFS.parent.mkdir(exist_ok=True)
+                PREFS.parent.mkdir(parents=True,exist_ok=True)
                 temp = PREFS.with_suffix('.tmp')
                 temp.write_text(json.dumps(s, indent=2),encoding='utf-8')
                 temp.replace(PREFS)

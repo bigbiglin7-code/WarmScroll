@@ -1,6 +1,7 @@
 """Camera subprocess. No saved frames, network requests, or simulated input."""
 from math import atan2, degrees, hypot
 from pathlib import Path
+import sys
 from threading import Condition, Thread
 from time import monotonic, sleep
 
@@ -66,7 +67,9 @@ class Frames:
 
     def read(self, cv, stop, index):
         try:
-            for backend in (cv.CAP_DSHOW, cv.CAP_MSMF):
+            backends = ((cv.CAP_DSHOW, cv.CAP_MSMF) if sys.platform == 'win32' else
+                        (cv.CAP_AVFOUNDATION,) if sys.platform == 'darwin' else (cv.CAP_ANY,))
+            for backend in backends:
                 if stop.is_set():
                     return
                 capture = cv.VideoCapture()
